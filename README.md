@@ -1,108 +1,68 @@
-# TP 4 – MLflow Model Registry : enregistrement, validation et promotion
+# TP 4 — Registre de modèles MLflow : enregistrement, validation et promotion
 
-**Mission :** enregistrer un modèle scikit-learn dans MLflow sous un nom stable
-(`BreastCancerClassifier`), vérifier ses performances, gérer ses versions et n'attribuer
-les alias qu'après validation.
+![MLflow](https://img.shields.io/badge/MLflow-Model%20Registry-0194E2) ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)
 
-## Structure
+> **Module :** Data Engineering & MLOps — Master MLDS, FST, Université de Nouakchott (Séance 07)
+> **Notebook commenté et exécuté :** [`TP4_notebook.ipynb`](TP4_notebook.ipynb)
+
+## 1. Énoncé
+> **Mission :** enregistrer un modèle scikit-learn dans MLflow, vérifier ses performances, gérer ses versions et définir un mécanisme de promotion.
+> Validation par seuils Accuracy et F1-score. **Résultat attendu :** un modèle enregistré sous un nom stable, avec une version
+> identifiable et un alias attribué **uniquement après validation**.
+> **Livrable :** projet fonctionnel, modèle enregistré, au moins deux versions, métriques de validation, alias `candidate`,
+> alias `champion` après validation, README et preuves d'exécution.
+
+## 2. Livrables (correspondance avec le barème)
+| Critère | Pts | Réalisation |
+|---|---|---|
+| Entraînement | 3 | `train_register.py` : pipeline scaler + régression logistique, paramètres en CLI (`--C`, `--max_iter`) |
+| Enregistrement | 4 | run MLflow (params, métriques, tag dataset, modèle) + `register_model` → `BreastCancerClassifier` |
+| Versionnement | 4 | **3 versions** dans le registre |
+| Validation | 4 | `validate_model.py` : accuracy ≥ 0.90 et F1 ≥ 0.90 → alias `candidate` + tag `validation_status` ; code retour 1 en cas d'échec |
+| Promotion | 3 | `promote_model.py` : refuse toute version non validée, `candidate` → `champion`, chargement `models:/…@champion` |
+| Documentation | 2 | ce README + notebook + `show_registry.py` |
+
+## 3. Cycle de vie
 ```
-mlflow-registry-project/
-├── train_register.py   # entraîne, log params/métriques/modèle, crée une nouvelle version
-├── validate_model.py   # seuils accuracy ≥ 0.90 et F1 ≥ 0.90 → alias "candidate" (sinon exit 1)
-├── promote_model.py    # candidate validé → alias "champion", puis chargement models:/…@champion
-├── show_registry.py    # tableau récapitulatif du registre (preuve)
-├── mlflow.db           # backend store SQLite (runs + registre)
-├── mlruns/             # artefacts des modèles
-└── requirements.txt
-```
-
-## Installation et exécution
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
-python train_register.py --C 1.0     # version 1
-python validate_model.py             # → candidate
-python promote_model.py              # → champion
-mlflow ui --backend-store-uri sqlite:///mlflow.db   # puis http://127.0.0.1:5000 → onglet "Models"
-```
-
-## Scénario exécuté (sortie réelle)
-Trois versions : une bonne (C=1.0), une volontairement dégradée (C=0.0001), une nouvelle bonne (C=0.5).
-```
-$ python train_register.py --C 1.0
-Registered version: 1
-Accuracy: 0.9824561403508771 F1: 0.9861111111111112
-
-$ python validate_model.py
-Version: 1
-Accuracy: 0.9824561403508771
-F1-score: 0.9861111111111112
-Validation passed: candidate alias assigned
-
-$ python promote_model.py
-Candidate version: 1
-Champion alias updated.
-Production model loaded: models:/BreastCancerClassifier@champion
-
-$ python train_register.py --C 0.0001
-Registered model 'BreastCancerClassifier' already exists. Creating a new version of this model...
-Registered version: 2
-Accuracy: 0.6578947368421053 F1: 0.7868852459016393
-
-$ python validate_model.py
-Version: 2
-Accuracy: 0.6578947368421053
-F1-score: 0.7868852459016393
-Validation failed: promotion rejected
-
-$ python promote_model.py
-Candidate version: 1
-Champion alias updated.
-Production model loaded: models:/BreastCancerClassifier@champion
-
-$ python train_register.py --C 0.5
-Registered model 'BreastCancerClassifier' already exists. Creating a new version of this model...
-Registered version: 3
-Accuracy: 0.9824561403508771 F1: 0.9861111111111112
-
-$ python validate_model.py
-Version: 3
-Accuracy: 0.9824561403508771
-F1-score: 0.9861111111111112
-Validation passed: candidate alias assigned
-
-$ python promote_model.py
-Candidate version: 3
-Champion alias updated.
-Production model loaded: models:/BreastCancerClassifier@champion
-
+train_register.py ─► version N ─► validate_model.py ─┬─ seuils OK ─► @candidate ─► promote_model.py ─► @champion
+                                                      └─ seuils KO ─► rejet (validation_status=failed)
 ```
 
-## État final du registre
+## 4. Scénario exécuté et état final du registre
 | Version | C | Accuracy | F1 | Validation | Alias |
 |---|---|---|---|---|---|
-| 1 | 1.0 | 0.9825 | 0.9861 | passed | - |
-| 2 | 0.0001 | 0.6579 | 0.7869 | failed | - |
-| 3 | 0.5 | 0.9825 | 0.9861 | passed | candidate, champion |
+| 1 | 1.0 | 0.9825 | 0.9861 | passed | — (ancien champion) |
+| 2 | 0.0001 | 0.6579 | 0.7869 | **failed** | — |
+| 3 | 0.5 | 0.9825 | 0.9861 | passed | **candidate, champion** |
 
-- La **version 2** a échoué à la validation : tag `validation_status=failed`, aucun alias, et
-  `promote_model.py` a laissé `champion` sur la version 1 (le dernier candidat validé).
-- La **version 3** a passé la validation : elle devient `candidate`, puis `champion`.
-- `promote_model.py` refuse de promouvoir une version sans tag `validation_status=passed`.
-- `validate_model.py` sort avec le code 1 en cas d'échec : utilisable comme étape bloquante en CI.
+- La **v1** passe la validation et devient `champion`.
+- La **v2** (réentraînement raté) est rejetée : aucun alias, et le `champion` reste sur la v1.
+- La **v3** est validée puis promue `champion`.
+- Un **rollback** se fait en une ligne (`set_registered_model_alias(..., "champion", "1")`), sans toucher au code (démontré dans le notebook).
 
-## Question : pourquoi charger un modèle par alias plutôt que par numéro de version ?
-L'application charge `models:/BreastCancerClassifier@champion` : elle ne connaît qu'un **rôle**,
-pas une version. Promouvoir un nouveau modèle ou faire un **rollback** se résume à déplacer l'alias
-dans le registre, **sans modifier ni redéployer le code**. Coder `…/3` en dur obligerait à changer le
-code à chaque nouvelle version, risquerait de servir un modèle non validé et rendrait le retour arrière lent.
-L'alias rend aussi traçable « quel modèle est en production » à tout instant.
+Le registre complet (`mlflow.db` + `mlruns/`) est versionné : `python show_registry.py` ou `mlflow ui` permettent de le consulter.
 
-## Question de synthèse
-*Comment garantir qu'un modèle enregistré et versionné est réellement prêt pour la production ?*
-Enregistrer chaque version avec sa traçabilité complète (run, paramètres, métriques, données, code) ;
-la **valider automatiquement** contre des critères d'acceptation explicites sur un jeu de test fixe ;
-ne la promouvoir (`candidate` → `champion`) qu'après validation **et approbation** humaine ;
-charger le modèle par alias ; puis **surveiller** en production (TP 6) et garder la possibilité de
-rollback vers la version précédente.
+## 5. Questions
+**Pourquoi charger un modèle par alias plutôt que par numéro de version ?**
+L'application dépend d'un **rôle** (`@champion`) et non d'une version. Promouvoir ou revenir en arrière se fait dans le registre,
+**sans modifier ni redéployer le code**. Coder `models:/…/3` en dur forcerait un changement de code à chaque version, avec le
+risque de servir une version non validée. L'alias rend aussi la production traçable : on sait à tout moment quelle version est servie.
+
+**Comment garantir qu'un modèle enregistré et versionné est réellement prêt pour la production ?**
+Traçabilité complète de chaque version (code, données, paramètres, métriques), **validation automatique** contre des critères
+d'acceptation explicites, **promotion en deux temps** (`candidate` automatique, puis `champion` après approbation), chargement
+par alias avec rollback immédiat, puis **surveillance** en production.
+*Enregistrer. Valider. Promouvoir. Surveiller.*
+
+## 6. Reproduire
+```bash
+cd TP4-mlflow-registry-project
+python -m venv .venv && .venv\Scripts\activate
+pip install -r requirements.txt
+python train_register.py --C 1.0      && python validate_model.py && python promote_model.py
+python train_register.py --C 0.0001   && python validate_model.py      # rejetée
+python train_register.py --C 0.5      && python validate_model.py && python promote_model.py
+python show_registry.py
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # onglet "Models"
+```
+> Le dépôt contient déjà un registre rempli ; pour repartir de zéro, supprimer `mlflow.db` et `mlruns/`.
