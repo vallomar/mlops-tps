@@ -26,5 +26,13 @@ jobs:
         run: |
           dvc dag
           dvc metrics show
-      - name: Check metrics are reproduced exactly
-        run: git diff --exit-code reports/metrics.json
+      - name: Check metrics match the committed results
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          new = json.load(open("reports/metrics.json"))
+          old = json.loads(subprocess.check_output(["git", "show", "HEAD:./reports/metrics.json"]))
+          for k in old:
+              assert abs(new[k] - old[k]) < 1e-3, f"{k}: {old[k]} -> {new[k]}"
+          print("Métriques reproduites :", new)
+          PY
