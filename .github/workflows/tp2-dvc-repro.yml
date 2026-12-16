@@ -1,0 +1,30 @@
+# TP 2 — test final obligatoire : le pipeline doit s'exécuter avec `dvc repro` depuis un environnement propre
+name: TP2 - DVC reproducibility
+
+on:
+  push:
+    branches: [main]
+    paths: ["TP2-ml-reproducible-pipeline/**", ".github/workflows/tp2-dvc-repro.yml"]
+  workflow_dispatch:
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TP2-ml-reproducible-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pipeline from scratch
+        run: dvc repro
+      - name: Show pipeline and metrics
+        run: |
+          dvc dag
+          dvc metrics show
+      - name: Check metrics are reproduced exactly
+        run: git diff --exit-code reports/metrics.json
