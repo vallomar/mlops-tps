@@ -17,7 +17,7 @@ def load_data():
 def build_model():
     return Pipeline([
         ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(C=0.0001, max_iter=1000, random_state=42)),
+        ("classifier", LogisticRegression(max_iter=1000, random_state=42)),
     ])
 
 
