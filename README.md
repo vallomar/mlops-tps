@@ -1,93 +1,69 @@
-# TP 3 – Automatisation des tests (pytest + GitHub Actions)
+# TP 3 — CI/CD/CT appliqués au ML : tests automatisés avec pytest et GitHub Actions
 
-**Mission :** vérifier automatiquement le projet ML (données, modèle, prédictions, performance)
-à chaque `push` / `pull request` sur `main`. Modèle : régression logistique, dataset Breast Cancer Wisconsin.
+[![TP3 - ML Tests](https://github.com/vallomar/mlops-tps/actions/workflows/tp3-ml-tests.yml/badge.svg)](https://github.com/vallomar/mlops-tps/actions/workflows/tp3-ml-tests.yml)
+![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC) ![Python](https://img.shields.io/badge/Python-3.11-blue)
 
-## Structure
+> **Module :** Data Engineering & MLOps — Master MLDS, FST, Université de Nouakchott (Séance 06)
+> **Notebook commenté et exécuté :** [`TP3_notebook.ipynb`](TP3_notebook.ipynb)
+
+## 1. Énoncé
+> **Mission :** mettre en place un système de tests automatisés qui vérifie le projet ML après une modification du code.
+> Modèle : régression logistique — Dataset : Breast Cancer Wisconsin — Tests : données, modèle, prédictions, performance —
+> Automatisation : pytest et GitHub Actions. Publier le projet, créer une branche `feature/update-model`, modifier le code, vérifier l'onglet *Actions*.
+> **Livrable :** dépôt GitHub, code organisé, tests pytest, workflow GitHub Actions, historique d'une modification, preuve de l'exécution.
+
+## 2. Livrables (correspondance avec le barème)
+| Critère | Pts | Réalisation |
+|---|---|---|
+| Organisation du projet | 3 | `src/` (code), `tests/` (tests), `.github/workflows/` (CI), `requirements.txt` |
+| Tests unitaires | 4 | forme des données, valeurs manquantes, cible binaire, stratification, forme et domaine des prédictions |
+| Tests ML | 5 | probabilités valides, déterminisme, **seuils de performance bloquants** (accuracy ≥ 0.90, F1 ≥ 0.90) |
+| Configuration CI | 5 | workflow déclenché sur `push` et `pull_request` vers `main`, runner Ubuntu, Python 3.11 |
+| Documentation | 3 | ce README + notebook |
+
+## 3. Structure
 ```
-ml-ci-project/
-├── src/model.py                 # load_data, build_model, get_data_split + seuils
-├── src/train.py                 # entraînement + métriques
-├── tests/test_data.py           # 4 tests données (forme, valeurs manquantes, cible binaire, stratification)
-├── tests/test_model.py          # 4 tests modèle (prédictions, probabilités, déterminisme)
-├── tests/test_performance.py    # test BLOQUANT : accuracy ≥ 0.90 et F1 ≥ 0.90
+TP3-ml-ci-project/
+├── src/model.py                  # load_data, build_model, get_data_split + seuils d'acceptation
+├── src/train.py                  # entraînement + métriques
+├── tests/test_data.py            # 4 tests sur les données
+├── tests/test_model.py           # 4 tests sur le modèle et les prédictions
+├── tests/test_performance.py     # 1 test de performance BLOQUANT
 ├── .github/workflows/ml-tests.yml
 └── requirements.txt
 ```
+> Le dépôt `mlops-tps` regroupe les 4 TP. GitHub n'exécute que les workflows placés à la racine : le workflow actif est
+> [`.github/workflows/tp3-ml-tests.yml`](../.github/workflows/tp3-ml-tests.yml) (mêmes étapes, avec `working-directory: TP3-ml-ci-project`).
 
-## Exécution locale
+## 4. Résultats
+**Local :** `9 passed`.
+
+**Preuve que les tests sont bloquants :** sur la branche `feature/update-model`, la régularisation est poussée à `C = 0.0001`.
+Le code s'exécute sans erreur et les 8 tests techniques passent, **mais** le test de performance échoue :
+```
+E       AssertionError: {'accuracy': 0.6578947368421053, 'f1_score': 0.7868852459016393}
+FAILED tests/test_performance.py::test_minimum_performance
+1 failed, 8 passed
+```
+Après correction, la CI repasse au vert et la branche est fusionnée.
+
+**Sur GitHub :** voir la Pull Request *feature/update-model* et l'onglet [Actions](https://github.com/vallomar/mlops-tps/actions) :
+un run ❌ sur le commit de régression, puis un run ✅ sur la correction, avant le merge.
+
+## 5. Question de synthèse
+*Comment garantir qu'une modification du code ne dégrade pas la qualité d'un système de Machine Learning ?*
+1. **Tester trois couches** : les données (schéma, qualité), le code et le modèle (formes, domaines, déterminisme) et la **performance** (seuils explicites sur un jeu de test fixe).
+2. **Rendre les tests déterministes** (graine et split fixés) pour qu'un échec signale un vrai problème.
+3. **Automatiser** : la CI exécute tout à chaque push ou PR, sur un environnement propre.
+4. **Bloquer** : protection de branche, merge uniquement si la CI est verte.
+5. **Tracer** : chaque modification est un commit relié à un run CI.
+
+L'exemple ci-dessus le montre : un code « qui marche » peut produire un mauvais modèle, et seuls les tests ML le détectent.
+
+## 6. Reproduire
 ```bash
-python -m venv .venv
-.venv\Scripts\activate           # Windows
+cd TP3-ml-ci-project
+python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 pytest -v
 ```
-
-## Résultat (main)
-```
-collecting ... collected 9 items
-
-tests/test_data.py::test_data_shape PASSED                               [ 11%]
-tests/test_data.py::test_no_missing_values PASSED                        [ 22%]
-tests/test_data.py::test_binary_target PASSED                            [ 33%]
-tests/test_data.py::test_split_is_stratified_and_disjoint PASSED         [ 44%]
-tests/test_model.py::test_data_shape PASSED                              [ 55%]
-tests/test_model.py::test_training_and_predictions PASSED                [ 66%]
-tests/test_model.py::test_probabilities_are_valid PASSED                 [ 77%]
-tests/test_model.py::test_training_is_deterministic PASSED               [ 88%]
-tests/test_performance.py::test_minimum_performance PASSED               [100%]
-
-============================== 9 passed in 0.99s ===============================
-```
-
-## Preuve que les tests sont bloquants (branche `feature/update-model`)
-Commit `Update model: C=0.0001` — régularisation excessive volontaire :
-```
-tests/test_data.py::test_data_shape PASSED                               [ 11%]
-tests/test_data.py::test_no_missing_values PASSED                        [ 22%]
-tests/test_data.py::test_binary_target PASSED                            [ 33%]
-tests/test_data.py::test_split_is_stratified_and_disjoint PASSED         [ 44%]
-tests/test_model.py::test_data_shape PASSED                              [ 55%]
-tests/test_model.py::test_training_and_predictions PASSED                [ 66%]
-tests/test_model.py::test_probabilities_are_valid PASSED                 [ 77%]
-tests/test_model.py::test_training_is_deterministic PASSED               [ 88%]
-tests/test_performance.py::test_minimum_performance FAILED               [100%]
-E       AssertionError: {'accuracy': 0.6578947368421053, 'f1_score': 0.7868852459016393}
-tests/test_performance.py:8: AssertionError
-FAILED tests/test_performance.py::test_minimum_performance - AssertionError: ...
-========================= 1 failed, 8 passed in 1.02s ==========================
-```
-Correction (`Fix model: retour à C=1.0`) → `9 passed`. Sur GitHub, le check rouge empêche le merge
-si la règle de protection de branche « Require status checks to pass » est activée sur `main`.
-
-## Publier sur GitHub et déclencher le workflow
-```bash
-# 1. créer un dépôt vide "ml-ci-project" sur github.com/vallomar
-git remote add origin https://github.com/vallomar/ml-ci-project.git
-git push -u origin main
-git push -u origin feature/update-model
-# 2. ouvrir une Pull Request feature/update-model → main
-# 3. onglet "Actions" : un run par push/PR ; faire une capture d'écran comme preuve
-```
-Le workflow : checkout → Python 3.11 → `pip install -r requirements.txt` → `pytest -v`.
-Si un test échoue, le job retourne un code ≠ 0 et le check est marqué ❌.
-
-## Historique Git
-```
-*   174e25c Merge feature/update-model
-|\  
-| * f472fb1 Fix model: retour à C=1.0 (tests verts)
-| * 58bd479 Update model: C=0.0001 (régression volontaire)
-|/  
-* f40b46b Initial ML project
-```
-
-## Question de synthèse
-*Comment garantir qu'une modification du code ne dégrade pas la qualité d'un système ML ?*
-En plaçant une barrière automatique entre la modification et la branche principale :
-1. **tests de données** (schéma, valeurs manquantes, distribution de la cible) ;
-2. **tests du modèle** (forme et domaine des prédictions, probabilités valides, déterminisme grâce à la graine) ;
-3. **tests de performance** avec des seuils d'acceptation explicites (accuracy, F1) sur un jeu de test fixe ;
-4. exécution **systématique** par la CI à chaque push/PR, sur un environnement propre ;
-5. **protection de branche** : aucun merge tant que la CI n'est pas verte.
-Une régression (comme `C=0.0001` ci-dessus) est donc détectée avant d'atteindre `main`.
