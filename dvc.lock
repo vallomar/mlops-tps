@@ -37,13 +37,13 @@ stages:
       size: 748
     params:
       params.yaml:
-        train.C: 1.0
+        train.C: 0.1
         train.max_iter: 1000
         train.random_state: 42
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: ec473e32b6c1fddf1fbff89af9c9213b
+      md5: 748866b5c7256c02fe3cb92e080b9130
       size: 3089
   evaluate:
     cmd: python src/evaluate.py
@@ -54,7 +54,7 @@ stages:
       size: 24681
     - path: models/model.joblib
       hash: md5
-      md5: ec473e32b6c1fddf1fbff89af9c9213b
+      md5: 748866b5c7256c02fe3cb92e080b9130
       size: 3089
     - path: src/evaluate.py
       hash: md5
@@ -63,5 +63,5 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 90d71f1833e68dbdafd10ba687524109
+      md5: c9d282cecc04bc0696457f9b09d88ada
       size: 145
