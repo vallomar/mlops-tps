@@ -46,7 +46,8 @@ jobs:
           echo "API_KEY=$KEY" >> "$GITHUB_ENV"
       - run: python run_pipeline.py --deploy compose --label "CI, modèle valide"
       - name: Origine du modèle servi
-        run: curl -sf -H "X-API-Key: $API_KEY" localhost:8000/model-info
+        run: |
+          curl -sf -H "X-API-Key: $API_KEY" localhost:8000/model-info
       - name: Un modèle dégradé doit être refusé
         run: |
           sed -i 's/C: 1.0/C: 0.0001/' params.yaml
