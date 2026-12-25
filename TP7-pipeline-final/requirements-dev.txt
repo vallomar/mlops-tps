@@ -1,0 +1,4 @@
+-r requirements.txt
+dvc==3.68.0
+pytest==9.2.0
+matplotlib==3.11.2

@@ -1,0 +1,19 @@
+stages:
+  prepare:
+    cmd: python -m src.stages prepare
+    deps: [src/stages.py]
+    params: [data]
+    outs: [data/raw.csv, data/train.csv, data/test.csv]
+    metrics:
+      - reports/data_quality.json: {cache: false}
+  train:
+    cmd: python -m src.stages train
+    deps: [src/stages.py, data/train.csv]
+    params: [train]
+    outs: [models/model.joblib]
+  evaluate:
+    cmd: python -m src.stages evaluate
+    deps: [src/stages.py, data/test.csv, models/model.joblib]
+    params: [train.n_features]
+    metrics:
+      - reports/metrics.json: {cache: false}

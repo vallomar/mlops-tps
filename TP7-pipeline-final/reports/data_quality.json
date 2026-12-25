@@ -1,0 +1,9 @@
+{
+  "schéma : 30 variables + cible": true,
+  "types numériques": true,
+  "aucune valeur manquante": true,
+  "aucun doublon": true,
+  "aucune mesure négative": true,
+  "cible binaire": true,
+  "au moins 100 lignes": true
+}

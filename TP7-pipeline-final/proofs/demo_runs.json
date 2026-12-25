@@ -1,0 +1,142 @@
+[
+ {
+  "label": "A. Premier déploiement",
+  "date": "2026-12-25T23:42:46+00:00",
+  "steps": [
+   {
+    "name": "dvc repro",
+    "status": "OK",
+    "seconds": 5.43,
+    "detail": "exécutées : prepare, train, evaluate"
+   },
+   {
+    "name": "validation",
+    "status": "OK",
+    "seconds": 0.03,
+    "detail": "F1 0.9861, accuracy 0.9825"
+   },
+   {
+    "name": "registre",
+    "status": "OK",
+    "seconds": 4.87,
+    "detail": "version 1 promue champion (précédente : None)"
+   },
+   {
+    "name": "déploiement",
+    "status": "OK",
+    "seconds": 4.25,
+    "detail": "process, http://localhost:8010"
+   },
+   {
+    "name": "smoke tests",
+    "status": "OK",
+    "seconds": 0.07,
+    "detail": "7/7"
+   }
+  ],
+  "code": 0,
+  "champion": "1"
+ },
+ {
+  "label": "B. Nouveau réglage, C = 0,5",
+  "date": "2026-12-25T23:43:06+00:00",
+  "steps": [
+   {
+    "name": "dvc repro",
+    "status": "OK",
+    "seconds": 3.74,
+    "detail": "exécutées : train, evaluate"
+   },
+   {
+    "name": "validation",
+    "status": "OK",
+    "seconds": 0.04,
+    "detail": "F1 0.9861, accuracy 0.9825"
+   },
+   {
+    "name": "registre",
+    "status": "OK",
+    "seconds": 4.23,
+    "detail": "version 2 promue champion (précédente : 1)"
+   },
+   {
+    "name": "déploiement",
+    "status": "OK",
+    "seconds": 4.75,
+    "detail": "process, http://localhost:8010"
+   },
+   {
+    "name": "smoke tests",
+    "status": "OK",
+    "seconds": 0.05,
+    "detail": "7/7"
+   }
+  ],
+  "code": 0,
+  "champion": "2"
+ },
+ {
+  "label": "C. Régression, C = 0,0001",
+  "date": "2026-12-25T23:43:22+00:00",
+  "steps": [
+   {
+    "name": "dvc repro",
+    "status": "OK",
+    "seconds": 3.63,
+    "detail": "exécutées : train, evaluate"
+   },
+   {
+    "name": "validation",
+    "status": "KO",
+    "seconds": 0.04,
+    "detail": "F1 0.7869 < 0.9 ; accuracy 0.6579 < 0.9 ; F1 0.7869 en recul face au champion (0.9861)"
+   }
+  ],
+  "code": 2,
+  "champion": 2
+ },
+ {
+  "label": "D. Modèle à 29 variables (schéma cassé)",
+  "date": "2026-12-25T23:43:29+00:00",
+  "steps": [
+   {
+    "name": "dvc repro",
+    "status": "OK",
+    "seconds": 3.65,
+    "detail": "exécutées : train, evaluate"
+   },
+   {
+    "name": "validation",
+    "status": "OK",
+    "seconds": 0.04,
+    "detail": "F1 0.9861, accuracy 0.9825"
+   },
+   {
+    "name": "registre",
+    "status": "OK",
+    "seconds": 4.86,
+    "detail": "version 3 promue champion (précédente : 2)"
+   },
+   {
+    "name": "déploiement",
+    "status": "OK",
+    "seconds": 3.83,
+    "detail": "process, http://localhost:8010"
+   },
+   {
+    "name": "smoke tests",
+    "status": "KO",
+    "seconds": 0.06,
+    "detail": "5/7 ; KO : prédiction, cas malin (HTTP 500), prédiction, cas bénin (HTTP 500)"
+   },
+   {
+    "name": "rollback",
+    "status": "KO",
+    "seconds": 4.38,
+    "detail": "champion remis à la version 2, smoke tests KO"
+   }
+  ],
+  "code": 3,
+  "champion": 2
+ }
+]

@@ -1,0 +1,61 @@
+# TP 7 : tests -> audit -> pipeline complet déployé avec Docker Compose -> un mauvais modèle doit être refusé
+name: TP7 - Pipeline complet
+
+on:
+  push:
+    branches: [main]
+    paths: ["TP7-pipeline-final/**", ".github/workflows/tp7-pipeline.yml"]
+  pull_request:
+    paths: ["TP7-pipeline-final/**", ".github/workflows/tp7-pipeline.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: TP7-pipeline-final
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements-dev.txt pip-audit
+      - name: Tests (données, modèle, validation, API, sécurité)
+        run: pytest -v
+      - name: Audit des dépendances
+        run: pip-audit -r requirements.txt
+
+  deploiement:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements-dev.txt
+      - name: Pipeline complet, déploiement Docker Compose
+        run: |
+          KEY=$(python -c "import secrets; print(secrets.token_urlsafe(24))")
+          echo "::add-mask::$KEY"
+          sed "s/^API_KEY=.*/API_KEY=$KEY/" .env.example > .env
+          echo "API_KEY=$KEY" >> "$GITHUB_ENV"
+      - run: python run_pipeline.py --deploy compose --label "CI, modèle valide"
+      - name: Origine du modèle servi
+        run: curl -sf -H "X-API-Key: $API_KEY" localhost:8000/model-info
+      - name: Un modèle dégradé doit être refusé
+        run: |
+          sed -i 's/C: 1.0/C: 0.0001/' params.yaml
+          code=0; python run_pipeline.py --deploy compose --label "CI, régression C=0.0001" || code=$?
+          test "$code" = 2
+          curl -sf localhost:8000/health
+      - name: Journaux
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --tail 5 api
+          docker compose down -v

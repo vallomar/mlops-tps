@@ -1,0 +1,47 @@
+groups:
+  - name: service
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="ml-pipeline-api"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "L'API ne répond plus à Prometheus"
+          action: "Vérifier les conteneurs (docker compose ps, logs api), redémarrer si besoin"
+      - alert: ModeleNonCharge
+        expr: model_loaded == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Aucun modèle chargé : /predict répond 503"
+          action: "Vérifier le serveur MLflow et l'alias champion"
+      - alert: TauxErreurEleve
+        expr: sum(rate(api_requests_total{status=~"5.."}[1m])) / sum(rate(api_requests_total[1m])) > 0.05
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Plus de 5 % de réponses 5xx"
+          action: "Lire les logs, envisager un rollback de l'alias champion"
+      - alert: EntreesInvalides
+        expr: sum(rate(api_requests_total{endpoint="/predict",status="422"}[1m])) / sum(rate(api_requests_total{endpoint="/predict"}[1m])) > 0.10
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Plus de 10 % de requêtes rejetées par la validation"
+          action: "Contacter le client : changement de format en amont ?"
+      - alert: LatenceP95Elevee
+        expr: histogram_quantile(0.95, sum(rate(api_request_duration_seconds_bucket{endpoint="/predict"}[1m])) by (le)) > 0.25
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "P95 de /predict au-dessus de 250 ms"
+          action: "Vérifier CPU, mémoire et nombre de clients simultanés"
+  - name: donnees
+    rules:
+      - alert: DeriveDesDonnees
+        expr: data_drift_feature_ratio > 0.2
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Plus de 20 % des variables d'entrée ont changé de distribution"
+          action: "Suivre la procédure de diagnostic du README avant tout réentraînement"
