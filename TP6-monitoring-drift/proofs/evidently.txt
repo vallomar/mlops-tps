@@ -1,0 +1,4 @@
+$ python -m drift.evidently_report
+DriftedColumnsCount(drift_share=0.5) -> {'count': 2.0, 'share': 1.0}
+ValueDrift(column=temperature,method=K-S p_value,threshold=0.05) -> 3.5288451775889846e-235
+ValueDrift(column=humidity,method=K-S p_value,threshold=0.05) -> 1.2241554841493768e-136

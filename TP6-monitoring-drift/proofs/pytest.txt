@@ -1,0 +1,9 @@
+$ pytest -v
+tests/test_monitoring.py::test_metrics_expose_les_series_attendues PASSED [ 14%]
+tests/test_monitoring.py::test_chaque_requete_est_comptee[body0-200] PASSED [ 28%]
+tests/test_monitoring.py::test_chaque_requete_est_comptee[body1-422] PASSED [ 42%]
+tests/test_monitoring.py::test_url_inconnue_ne_cree_pas_de_nouvelle_serie PASSED [ 57%]
+tests/test_monitoring.py::test_logs_json PASSED                          [ 71%]
+tests/test_monitoring.py::test_pas_de_derive_sur_donnees_identiques PASSED [ 85%]
+tests/test_monitoring.py::test_derive_detectee PASSED                    [100%]
+============================== 7 passed in 2.17s ===============================

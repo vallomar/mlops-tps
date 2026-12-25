@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+__pycache__
+*.pyc
+figures
+proofs
+tests
+*.ipynb
+mlruns
+mlartifacts
+*.db

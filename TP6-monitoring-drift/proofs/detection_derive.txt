@@ -1,0 +1,17 @@
+$ python -m drift.simulate
+Reference means: {'temperature': 28.058, 'humidity': 60.567}
+Production means: {'temperature': 35.023, 'humidity': 47.813}
+$ python -m drift.detect
+temperature
+KS statistic: 0.7
+p-value: 0.0
+Potential drift detected
+humidity
+KS statistic: 0.545
+p-value: 0.0
+Potential drift detected
+
+   variable  moy_ref  moy_prod    KS   p_value  PSI  wasserstein/σ décision
+temperature     28.1        35   0.7 3.53e-235    3           2.37   DÉRIVE
+   humidity     60.6      47.8 0.545 1.22e-136 1.65            1.6   DÉRIVE
+(code retour : 1)

@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: TP6, type: file, options: {path: /var/lib/grafana/dashboards}}

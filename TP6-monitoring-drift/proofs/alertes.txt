@@ -1,0 +1,11 @@
+# pendant la dérive
+$ curl localhost:9090/api/v1/alerts
+DeriveDesDonnees     firing   depuis 23:42:24  valeur=0.333
+
+# pendant les entrées invalides
+$ curl localhost:9090/api/v1/alerts
+EntreesInvalides     firing   depuis 23:44:20  valeur=0.292
+
+# API arrêtée
+$ curl localhost:9090/api/v1/alerts
+ApiIndisponible      firing   depuis 23:46:40  valeur=0

@@ -1,0 +1,7 @@
+$ python scripts/traffic.py normal drift invalid normal   # puis arrêt et redémarrage de l'API
+normal     90 s  codes HTTP : {200: 719}
+drift      85 s  codes HTTP : {200: 679}
+drift      15 s  codes HTTP : {200: 120}
+invalid    90 s  codes HTTP : {422: 205, 200: 514}
+normal     70 s  codes HTTP : {200: 560}
+normal     40 s  codes HTTP : {200: 320}
