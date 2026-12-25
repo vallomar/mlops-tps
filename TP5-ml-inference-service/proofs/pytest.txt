@@ -1,0 +1,11 @@
+$ pytest -v
+tests/test_api.py::test_health_200 PASSED                                [ 11%]
+tests/test_api.py::test_requete_valide_200[0-malignant] PASSED           [ 22%]
+tests/test_api.py::test_requete_valide_200[19-benign] PASSED             [ 33%]
+tests/test_api.py::test_entree_incomplete_422 PASSED                     [ 44%]
+tests/test_api.py::test_entree_trop_longue_422 PASSED                    [ 55%]
+tests/test_api.py::test_type_incorrect_422 PASSED                        [ 66%]
+tests/test_api.py::test_champ_manquant_422 PASSED                        [ 77%]
+tests/test_api.py::test_modele_indisponible_503 PASSED                   [ 88%]
+tests/test_api.py::test_registre_injoignable_ne_tue_pas_le_service PASSED [100%]
+============================== 9 passed in 4.77s ===============================

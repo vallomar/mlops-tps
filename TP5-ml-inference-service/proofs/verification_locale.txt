@@ -1,0 +1,9 @@
+$ python scripts/check_service.py --url http://localhost:8000
+PASS  Disponibilité      GET  /health   HTTP 200 (attendu 200) {"status":"healthy","model":"BreastCancerClassifier","alias":"champion","version":"1"}
+PASS  Documentation      GET  /docs     HTTP 200 (attendu 200) 
+PASS  Entrée valide      POST /predict  HTTP 200 (attendu 200) {"prediction":0,"label":"malignant","probability":0.9999999938818932,"model_version":"1"}
+PASS  Entrée incomplète  POST /predict  HTTP 422 (attendu 422) 
+PASS  Type incorrect     POST /predict  HTTP 422 (attendu 422) 
+Latence,  1 client(s) : moyenne   2.43 ms | médiane   2.26 | P95   2.83 | P99   3.56 |   404 req/s | erreurs 0/500
+Latence,  4 client(s) : moyenne   5.13 ms | médiane   4.91 | P95   8.22 | P99   9.90 |   773 req/s | erreurs 0/500
+Latence, 16 client(s) : moyenne  25.00 ms | médiane  21.68 | P95  52.39 | P99  70.22 |   625 req/s | erreurs 0/500
