@@ -27,7 +27,9 @@ jobs:
       - name: Tests (données, modèle, validation, API, sécurité)
         run: pytest -v
       - name: Audit des dépendances
-        run: pip-audit -r requirements.txt
+        # Exception documentée dans docs/SECURITE.md : Pillow (dépendance de matplotlib, elle-même tirée par mlflow),
+        # sans version corrigée à ce jour, et l'API ne décode aucune image.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   deploiement:
     needs: tests
