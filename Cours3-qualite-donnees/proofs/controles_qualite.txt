@@ -1,0 +1,30 @@
+$ python run_checks.py
+Traçabilité : sklearn.load_breast_cancer, 569 lignes, sha256 9162799f4bca567b
+
+--- DONNÉES D'ORIGINE ---
+OK          Schéma           31 colonnes attendues, ni plus ni moins                       0
+OK          Schéma           Toutes les colonnes sont numériques                           0
+OK          Complétude       Moins de 1% de valeurs manquantes par variable                0
+OK          Unicité          Aucune ligne dupliquée                                        0
+OK          Validité         Aucune mesure négative                                        0
+OK          Validité         Cible dans {0, 1}                                             0
+OK          Cohérence        « worst radius » ≥ « mean radius »                            0
+OK          Cohérence        Périmètre ≈ 2π × rayon (± 25 %)                               0
+À EXAMINER  Anomalies        Valeurs extrêmes (> 5 MAD, échelle log) à examiner           30
+OK          Leakage          Aucune variable seule avec AUC > 0,99                         0
+OK          Échantillonnage  Classe minoritaire ≥ 20 %                                     0
+=> entraînement autorisé : OK
+
+--- COPIE CORROMPUE ---
+BLOQUÉ      Schéma           31 colonnes attendues, ni plus ni moins                       1
+OK          Schéma           Toutes les colonnes sont numériques                           0
+BLOQUÉ      Complétude       Moins de 1% de valeurs manquantes par variable                1
+BLOQUÉ      Unicité          Aucune ligne dupliquée                                       12
+BLOQUÉ      Validité         Aucune mesure négative                                        3
+OK          Validité         Cible dans {0, 1}                                             0
+BLOQUÉ      Cohérence        « worst radius » ≥ « mean radius »                            8
+BLOQUÉ      Cohérence        Périmètre ≈ 2π × rayon (± 25 %)                              10
+À EXAMINER  Anomalies        Valeurs extrêmes (> 5 MAD, échelle log) à examiner           41
+BLOQUÉ      Leakage          Aucune variable seule avec AUC > 0,99                         1
+OK          Échantillonnage  Classe minoritaire ≥ 20 %                                     0
+=> entraînement BLOQUÉ, 7 contrôles en échec
