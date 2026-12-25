@@ -1,0 +1,82 @@
+### 1. Exécution initiale
+$ dvc repro
+Running stage 'prepare':
+> python src/prepare.py
+Préparation terminée.
+Generating lock file 'dvc.lock'
+Updating lock file 'dvc.lock'
+Running stage 'train':
+> python src/train.py
+Entraînement terminé.
+Updating lock file 'dvc.lock'
+Running stage 'evaluate':
+> python src/evaluate.py
+{'accuracy': 0.9824561403508771, 'precision': 0.9861111111111112, 'recall': 0.9861111111111112, 'f1_score': 0.9861111111111112}
+Updating lock file 'dvc.lock'
+To track the changes with git, run:
+	git add dvc.lock
+To enable auto staging, run:
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+(durée 7.0 s ; F1 = 0.9861)
+
+### 2. Relance sans changement
+$ dvc repro
+Stage 'prepare' didn't change, skipping
+Stage 'train' didn't change, skipping
+Stage 'evaluate' didn't change, skipping
+Data and pipelines are up to date.
+(durée 0.6 s ; F1 = 0.9861)
+
+### 3. train.C = 0.1
+$ dvc repro
+Stage 'prepare' didn't change, skipping
+Running stage 'train':
+> python src/train.py
+Entraînement terminé.
+Updating lock file 'dvc.lock'
+Running stage 'evaluate':
+> python src/evaluate.py
+{'accuracy': 0.9736842105263158, 'precision': 0.9726027397260274, 'recall': 0.9861111111111112, 'f1_score': 0.9793103448275862}
+Updating lock file 'dvc.lock'
+To track the changes with git, run:
+	git add dvc.lock
+To enable auto staging, run:
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+(durée 4.6 s ; F1 = 0.9793)
+
+### 4. Retour à C = 1.0
+$ dvc repro
+Stage 'prepare' didn't change, skipping
+Stage 'train' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+Stage 'evaluate' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+To track the changes with git, run:
+	git add dvc.lock
+To enable auto staging, run:
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+(durée 0.9 s ; F1 = 0.9861)
+
+$ dvc dag
+        +---------+      
+        | prepare |      
+        +---------+      
+         *         **    
+       **            *   
+      *               ** 
++-------+               *
+| train |             ** 
++-------+            *   
+         *         **    
+          **     **      
+            *   *        
+        +----------+     
+        | evaluate |     
+        +----------+     
+
+$ dvc metrics show
+Path                  accuracy    f1_score    precision    recall
+reports/metrics.json  0.98246     0.98611     0.98611      0.98611
