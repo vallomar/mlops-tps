@@ -19,7 +19,7 @@
 |---|---|---|
 | Organisation du projet | 3 | `src/` (code), `tests/` (tests), `.github/workflows/` (CI), `requirements.txt` |
 | Tests unitaires | 4 | forme des données, valeurs manquantes, cible binaire, stratification, forme et domaine des prédictions |
-| Tests ML | 5 | probabilités valides, déterminisme, **seuils de performance bloquants** (accuracy ≥ 0.90, F1 ≥ 0.90) |
+| Tests ML | 5 | probabilités valides, déterminisme, **seuils de performance bloquants** (accuracy ≥ 0.90, F1 ≥ 0.90), modèle meilleur qu'une baseline naïve |
 | Configuration CI | 5 | workflow déclenché sur `push` et `pull_request` vers `main`, runner Ubuntu, Python 3.11 |
 | Documentation | 3 | ce README + notebook |
 
@@ -30,7 +30,7 @@ TP3-ml-ci-project/
 ├── src/train.py                  # entraînement + métriques
 ├── tests/test_data.py            # 4 tests sur les données
 ├── tests/test_model.py           # 4 tests sur le modèle et les prédictions
-├── tests/test_performance.py     # 1 test de performance BLOQUANT
+├── tests/test_performance.py     # 2 tests de performance BLOQUANTS (seuils + baseline naïve)
 ├── .github/workflows/ml-tests.yml
 └── requirements.txt
 ```
@@ -38,7 +38,7 @@ TP3-ml-ci-project/
 > [`.github/workflows/tp3-ml-tests.yml`](../.github/workflows/tp3-ml-tests.yml) (mêmes étapes, avec `working-directory: TP3-ml-ci-project`).
 
 ## 4. Résultats
-**Local :** `9 passed`.
+**Local :** `10 passed` (9 tests au départ, plus 1 ajouté par la PR #1).
 
 **Preuve que les tests sont bloquants :** sur la branche `feature/update-model`, la régularisation est poussée à `C = 0.0001`.
 Le code s'exécute sans erreur et les 8 tests techniques passent, **mais** le test de performance échoue :
@@ -49,8 +49,20 @@ FAILED tests/test_performance.py::test_minimum_performance
 ```
 Après correction, la CI repasse au vert et la branche est fusionnée.
 
-**Sur GitHub :** voir la Pull Request *feature/update-model* et l'onglet [Actions](https://github.com/vallomar/mlops-tps/actions) :
-un run ❌ sur le commit de régression, puis un run ✅ sur la correction, avant le merge.
+### Preuves d'exécution sur GitHub (scénario de l'énoncé rejoué)
+| Étape | Commit | Run GitHub Actions | Résultat |
+|---|---|---|---|
+| Projet publié sur `main` | `4f9950d` | [run #49767195313](https://github.com/vallomar/mlops-tps/actions/runs/49767195313) | ✅ 9 tests passés |
+| Branche `feature/update-model`, [PR #1](https://github.com/vallomar/mlops-tps/pull/1) : `C = 0.0001` | `39c59b7` | [run #49767215829](https://github.com/vallomar/mlops-tps/actions/runs/49767215829) | ❌ `test_minimum_performance` échoue (accuracy 0.66) : **PR bloquée** |
+| Correction + nouveau test ML (le modèle doit battre une baseline naïve de +20 points) | `bfd811c` | [run #49768013544](https://github.com/vallomar/mlops-tps/actions/runs/49768013544) | ✅ 10 tests passés : PR fusionnable |
+
+Extrait du log du run ❌ :
+```
+tests/test_performance.py::test_minimum_performance FAILED               [100%]
+E       AssertionError: {'accuracy': 0.6578947368421053, 'f1_score': 0.7868852459016393}
+========================= 1 failed, 8 passed in 0.76s ==========================
+```
+> Le notebook documente la phase locale (9 tests) ; la PR #1 ajoute le 10ᵉ test `test_model_beats_naive_baseline`.
 
 ## 5. Question de synthèse
 *Comment garantir qu'une modification du code ne dégrade pas la qualité d'un système de Machine Learning ?*
