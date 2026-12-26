@@ -1,0 +1,18 @@
+# Extrait du journal GitHub Actions (images Docker construites et lancées par la CI)
+# https://github.com/vallomar/mlops-tps/actions/runs/51867396764
+
+========================= 9 passed, 1 warning in 3.02s =========================
+NAME                                  IMAGE                  COMMAND                  SERVICE    CREATED          STATUS                     PORTS
+tp5-ml-inference-service-api-1        ml-inference-service   "uvicorn app.main:ap…"   api        28 seconds ago   Up 5 seconds (healthy)     0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+tp5-ml-inference-service-mlflow-1     ml-inference-service   "mlflow server --hos…"   mlflow     30 seconds ago   Up 27 seconds (healthy)    0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp, 8000/tcp
+tp5-ml-inference-service-register-1   ml-inference-service   "python scripts/regi…"   register   28 seconds ago   Exited (0) 5 seconds ago   
+PASS  Disponibilité      GET  /health   HTTP 200 (attendu 200) {"status":"healthy","model":"BreastCancerClassifier","alias":"champion","version":"1"}
+PASS  Documentation      GET  /docs     HTTP 200 (attendu 200) 
+PASS  Entrée valide      POST /predict  HTTP 200 (attendu 200) {"prediction":0,"label":"malignant","probability":0.9999999938818932,"model_version":"1"}
+PASS  Entrée incomplète  POST /predict  HTTP 422 (attendu 422) 
+PASS  Type incorrect     POST /predict  HTTP 422 (attendu 422) 
+Latence,  1 client(s) : moyenne   1.74 ms | médiane   1.72 | P95   1.87 | P99   2.04 |   567 req/s | erreurs 0/500
+Latence,  4 client(s) : moyenne   5.65 ms | médiane   5.26 | P95   7.98 | P99   9.67 |   693 req/s | erreurs 0/500
+Latence, 16 client(s) : moyenne  26.03 ms | médiane  22.45 | P95  52.72 | P99  77.40 |   603 req/s | erreurs 0/500
+register-1  | BreastCancerClassifier@champion existe déjà (version 1) : rien à faire.
+{"status":"healthy","model":"BreastCancerClassifier","alias":"champion","version":"1"}
