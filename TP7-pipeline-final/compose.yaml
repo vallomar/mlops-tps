@@ -1,0 +1,45 @@
+# Service complet : registre MLflow, API et Prometheus. Piloté par `python run_pipeline.py --deploy compose`.
+services:
+  mlflow:
+    build: .
+    image: ml-pipeline-final
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --workers 1
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlartifacts
+      --allowed-hosts mlflow:5000,localhost:5000,127.0.0.1:5000
+    ports: ["127.0.0.1:5000:5000"]     # registre accessible depuis la machine hôte uniquement
+    volumes: ["mlflow_db:/mlflow", "mlflow_artifacts:/mlartifacts"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: ml-pipeline-final
+    ports: ["${API_PORT:-8000}:8000"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: ${MODEL_NAME:-BreastCancerClassifier}
+      MODEL_ALIAS: ${MODEL_ALIAS:-champion}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      API_KEY: ${API_KEY:?définir API_KEY dans .env}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /home/appuser]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      mlflow: {condition: service_healthy}
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+
+volumes:
+  mlflow_db:
+  mlflow_artifacts:

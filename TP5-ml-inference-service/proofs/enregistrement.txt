@@ -1,0 +1,15 @@
+$ curl -i http://localhost:8000/health     # avant tout enregistrement de modèle
+HTTP/1.1 503 Service Unavailable
+content-length: 29
+content-type: application/json
+
+{"detail":"Model not loaded"}
+
+
+$ python scripts/register_model.py
+Successfully registered model 'BreastCancerClassifier'.
+Created version '1' of model 'BreastCancerClassifier'.
+Version 1 enregistrée : accuracy=0.9825 f1=0.9861
+Validation OK : alias champion -> version 1
+$ python scripts/register_model.py     # relance : idempotent
+BreastCancerClassifier@champion existe déjà (version 1) : rien à faire.

@@ -1,0 +1,11 @@
+$ pytest -v
+tests/test_data.py::test_data_shape PASSED                               [ 11%]
+tests/test_data.py::test_no_missing_values PASSED                        [ 22%]
+tests/test_data.py::test_binary_target PASSED                            [ 33%]
+tests/test_data.py::test_split_is_stratified_and_disjoint PASSED         [ 44%]
+tests/test_model.py::test_data_shape PASSED                              [ 55%]
+tests/test_model.py::test_training_and_predictions PASSED                [ 66%]
+tests/test_model.py::test_probabilities_are_valid PASSED                 [ 77%]
+tests/test_model.py::test_training_is_deterministic PASSED               [ 88%]
+tests/test_performance.py::test_minimum_performance PASSED               [100%]
+============================== 9 passed in 1.30s ===============================

@@ -1,0 +1,43 @@
+{
+ "lignes_brutes": 345600,
+ "formats": {
+  "csv": {
+   "ecriture_ms": 854.5808410001428,
+   "lecture_ms": 61.44406299995353,
+   "une_colonne_ms": 29.5270999999957,
+   "taille_mo": 14.915735
+  },
+  "json": {
+   "ecriture_ms": 513.1229539999822,
+   "lecture_ms": 724.722674000077,
+   "une_colonne_ms": 673.2988290000321,
+   "taille_mo": 37.034094
+  },
+  "parquet": {
+   "ecriture_ms": 43.26010800014046,
+   "lecture_ms": 12.920451999889337,
+   "une_colonne_ms": 3.962078000085967,
+   "taille_mo": 1.811142
+  }
+ },
+ "idempotence": {
+  "ajout simple": {
+   "lignes": [
+    40,
+    44,
+    48,
+    52
+   ],
+   "pluie_totale": 1348.3
+  },
+  "clé (station, jour) + remplacement": {
+   "lignes": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "pluie_totale": 1085.83
+  }
+ }
+}

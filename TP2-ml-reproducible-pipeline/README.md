@@ -1,3 +1,5 @@
+[← TP 1](../TP1-git-mlflow) · [Sommaire](../README.md) · [TP 3 →](../TP3-ml-ci-project)
+
 # TP 2 — Transformer un notebook en pipeline ML reproductible (DVC)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![DVC](https://img.shields.io/badge/DVC-3.x-945DD6) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)
@@ -48,6 +50,12 @@ reports/metrics.json  f1_score   0.98611  0.97931      -0.0068
 reports/metrics.json  precision  0.98611  0.9726       -0.01351
 ```
 La configuration finale conserve **C = 1.0**.
+
+![Étapes exécutées](figures/etapes_executees.png)
+
+Revenir à C = 1.0 ne réentraîne rien : DVC retrouve le modèle dans son cache. Ces expériences se rejouent dans une copie du projet avec `python experiences.py` ([journal complet](proofs/experiences_dvc.txt)).
+
+![Sortie réelle de dvc repro](figures/terminal_dvc_repro.png)
 
 ## 5. Question : pourquoi modifier `train.C` ne refait-il pas la préparation des données ?
 DVC enregistre dans `dvc.lock` une empreinte (hash) de chaque dépendance, paramètre et sortie, **étape par étape**.

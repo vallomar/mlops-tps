@@ -1,3 +1,5 @@
+[← TP 2](../TP2-ml-reproducible-pipeline) · [Sommaire](../README.md) · [TP 4 →](../TP4-mlflow-registry-project)
+
 # TP 3 — CI/CD/CT appliqués au ML : tests automatisés avec pytest et GitHub Actions
 
 [![TP3 - ML Tests](https://github.com/vallomar/mlops-tps/actions/workflows/tp3-ml-tests.yml/badge.svg)](https://github.com/vallomar/mlops-tps/actions/workflows/tp3-ml-tests.yml)
@@ -60,7 +62,20 @@ un run ❌ sur le commit de régression, puis un run ✅ sur la correction, avan
 
 L'exemple ci-dessus le montre : un code « qui marche » peut produire un mauvais modèle, et seuls les tests ML le détectent.
 
-## 6. Reproduire
+## 6. Les tests détectent-ils vraiment les fautes ?
+Un test qui passe toujours ne prouve rien. `python fault_injection.py` injecte cinq fautes dans une copie du projet et relance `pytest` à chaque fois :
+
+![Fautes et tests](figures/matrice_fautes_tests.png)
+
+Deux fautes, la régularisation extrême et les étiquettes permutées, ne sont vues **que** par le test de performance : le code tourne, les formes sont correctes, mais le modèle est mauvais.
+
+![Seuil de performance](figures/seuil_performance.png)
+
+![Sortie réelle](figures/terminal_pytest.png)
+
+Journaux des runs GitHub Actions en échec puis corrigés : [`proofs/github_actions_pr1.txt`](proofs/github_actions_pr1.txt)
+
+## 7. Reproduire
 ```bash
 cd TP3-ml-ci-project
 python -m venv .venv && .venv\Scripts\activate

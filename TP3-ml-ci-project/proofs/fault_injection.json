@@ -1,0 +1,68 @@
+{
+ "Code d'origine": {
+  "data · data_shape": true,
+  "data · no_missing_values": true,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": true,
+  "model · data_shape": true,
+  "model · training_and_predictions": true,
+  "model · probabilities_are_valid": true,
+  "model · training_is_deterministic": true,
+  "performance · minimum_performance": true
+ },
+ "Régularisation extrême (C = 0,0001)": {
+  "data · data_shape": true,
+  "data · no_missing_values": true,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": true,
+  "model · data_shape": true,
+  "model · training_and_predictions": true,
+  "model · probabilities_are_valid": true,
+  "model · training_is_deterministic": true,
+  "performance · minimum_performance": false
+ },
+ "Étiquettes d'entraînement permutées": {
+  "data · data_shape": true,
+  "data · no_missing_values": true,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": true,
+  "model · data_shape": true,
+  "model · training_and_predictions": true,
+  "model · probabilities_are_valid": true,
+  "model · training_is_deterministic": true,
+  "performance · minimum_performance": false
+ },
+ "Une colonne supprimée": {
+  "data · data_shape": false,
+  "data · no_missing_values": true,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": true,
+  "model · data_shape": false,
+  "model · training_and_predictions": true,
+  "model · probabilities_are_valid": true,
+  "model · training_is_deterministic": true,
+  "performance · minimum_performance": true
+ },
+ "Valeurs manquantes (NaN)": {
+  "data · data_shape": true,
+  "data · no_missing_values": false,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": true,
+  "model · data_shape": true,
+  "model · training_and_predictions": false,
+  "model · probabilities_are_valid": false,
+  "model · training_is_deterministic": false,
+  "performance · minimum_performance": false
+ },
+ "Split non stratifié, trié par classe": {
+  "data · data_shape": true,
+  "data · no_missing_values": true,
+  "data · binary_target": true,
+  "data · split_is_stratified_and_disjoint": false,
+  "model · data_shape": true,
+  "model · training_and_predictions": true,
+  "model · probabilities_are_valid": true,
+  "model · training_is_deterministic": true,
+  "performance · minimum_performance": true
+ }
+}

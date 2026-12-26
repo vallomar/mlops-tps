@@ -1,0 +1,15 @@
+# Extrait du journal GitHub Actions (images Docker construites et lancées par la CI)
+# https://github.com/vallomar/mlops-tps/actions/runs/51867396743
+
+========================= 7 passed, 1 warning in 2.44s =========================
+NAME                                IMAGE                    COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+tp6-monitoring-drift-api-1          ml-monitored-service     "uvicorn app.main:ap…"   api          27 seconds ago   Up 5 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+tp6-monitoring-drift-grafana-1      grafana/grafana:11.4.0   "/run.sh"                grafana      27 seconds ago   Up 5 seconds              0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+tp6-monitoring-drift-mlflow-1       ml-monitored-service     "mlflow server --hos…"   mlflow       32 seconds ago   Up 26 seconds (healthy)   0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp, 8000/tcp
+tp6-monitoring-drift-prometheus-1   prom/prometheus:v3.0.1   "/bin/prometheus --c…"   prometheus   27 seconds ago   Up 5 seconds              0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+normal     45 s  codes HTTP : {200: 360}
+Alertes après trafic normal : []
+drift      80 s  codes HTTP : {200: 640}
+Alertes après dérive : ['DeriveDesDonnees:firing']
+Prometheus : cible api:8000 UP
+Grafana : tableau de bord provisionné

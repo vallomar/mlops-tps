@@ -1,3 +1,5 @@
+[← TP 3](../TP3-ml-ci-project) · [Sommaire](../README.md) · [TP 5 →](../TP5-ml-inference-service)
+
 # TP 4 — Registre de modèles MLflow : enregistrement, validation et promotion
 
 ![MLflow](https://img.shields.io/badge/MLflow-Model%20Registry-0194E2) ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)
@@ -34,6 +36,10 @@ train_register.py ─► version N ─► validate_model.py ─┬─ seuils OK 
 | 1 | 1.0 | 0.9825 | 0.9861 | passed | — (ancien champion) |
 | 2 | 0.0001 | 0.6579 | 0.7869 | **failed** | — |
 | 3 | 0.5 | 0.9825 | 0.9861 | passed | **candidate, champion** |
+
+![Validation des versions](figures/versions_validation.png)
+
+![Interface du registre](figures/mlflow_registry.png)
 
 - La **v1** passe la validation et devient `champion`.
 - La **v2** (réentraînement raté) est rejetée : aucun alias, et le `champion` reste sur la v1.

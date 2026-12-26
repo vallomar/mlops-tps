@@ -1,0 +1,8 @@
+345 600 lignes brutes
+csv {'ecriture_ms': 854.6, 'lecture_ms': 61.4, 'une_colonne_ms': 29.5, 'taille_mo': 14.9}
+json {'ecriture_ms': 513.1, 'lecture_ms': 724.7, 'une_colonne_ms': 673.3, 'taille_mo': 37.0}
+parquet {'ecriture_ms': 43.3, 'lecture_ms': 12.9, 'une_colonne_ms': 4.0, 'taille_mo': 1.8}
+figure : figures/comparaison_formats.png
+ajout simple [40, 44, 48, 52] 1348.3
+idempotent [40, 40, 40, 40] 1085.83
+figure : figures/idempotence.png

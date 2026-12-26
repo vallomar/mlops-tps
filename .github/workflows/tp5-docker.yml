@@ -1,0 +1,48 @@
+# TP 5 : construire l'image, lancer les services avec Docker Compose et vérifier le service réel
+name: TP5 - API Docker
+
+on:
+  push:
+    branches: [main]
+    paths: ["TP5-ml-inference-service/**", ".github/workflows/tp5-docker.yml"]
+  pull_request:
+    paths: ["TP5-ml-inference-service/**", ".github/workflows/tp5-docker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: TP5-ml-inference-service
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements-dev.txt
+      - name: Tests unitaires de l'API
+        run: pytest -v
+      - name: Construire et démarrer les conteneurs
+        run: |
+          docker compose build
+          docker compose up -d --wait api
+          docker compose ps -a
+          docker images ml-inference-service
+      - name: Vérifier le service et mesurer la latence
+        run: python scripts/check_service.py --tag docker
+      - name: Persistance (arrêt complet puis redémarrage, volumes conservés)
+        run: |
+          docker compose down
+          docker compose up -d --wait api
+          docker compose logs register | tee register.log
+          grep -q "existe déjà" register.log
+          curl -sf http://localhost:8000/health
+      - name: Journaux
+        if: always()
+        run: |
+          docker compose logs --tail 15 api
+          docker compose down -v

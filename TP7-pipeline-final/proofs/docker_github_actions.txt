@@ -1,0 +1,22 @@
+# Extrait du journal GitHub Actions (images Docker construites et lancées par la CI)
+# https://github.com/vallomar/mlops-tps/actions/runs/51867396729
+
+======================== 28 passed, 1 warning in 1.88s =========================
+No known vulnerabilities found, 1 ignored
+=== Pipeline : CI, modèle valide ===
+[  OK   ] dvc repro        5.0 s  exécutées : prepare, train, evaluate
+[  OK   ] validation       0.0 s  F1 0.9861, accuracy 0.9825
+[  OK   ] registre         3.4 s  version 1 promue champion (précédente : None)
+[  OK   ] déploiement      5.2 s  compose, http://localhost:8000
+[  OK   ] smoke tests      0.0 s  7/7
+Pipeline completed successfully (champion : version 1)
+{"model":"BreastCancerClassifier","version":"1","run_id":"43dc46e857d74d15835acb246ce3d4cc","git_commit":"662901afea758f3f1df4796fdac496d6e5ce4509","git_dirty":"false","data_train_md5":"7bab774b027c20cb0c5d906f7b085507","data_test_md5":"a0864871521c5b0a3859dc0e54ccbc29","C":"1.0","f1":"0.9861"}
+=== Pipeline : CI, régression C=0.0001 ===
+[  OK   ] dvc repro        3.2 s  exécutées : train, evaluate
+[  KO   ] validation       0.1 s  F1 0.7869 < 0.9 ; accuracy 0.6579 < 0.9 ; F1 0.7869 en recul face au champion (0.9861)
+Pipeline arrêté : modèle REJETÉ avant déploiement (champion : version 1)
+{"status":"healthy","model":"BreastCancerClassifier","alias":"champion","version":"1"}
+NAME                              IMAGE                                                                     COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+tp7-pipeline-final-api-1          sha256:2c9fb25300fc8a3a9d97d0382112aaf2860b33d008047e22ea06ecb0fec6ccfa   "uvicorn app.main:ap…"   api          25 seconds ago   Up 24 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+tp7-pipeline-final-mlflow-1       ml-pipeline-final                                                         "mlflow server --hos…"   mlflow       17 seconds ago   Up 16 seconds (healthy)   127.0.0.1:5000->5000/tcp, 8000/tcp
+tp7-pipeline-final-prometheus-1   prom/prometheus:v3.0.1                                                    "/bin/prometheus --c…"   prometheus   21 seconds ago   Up 20 seconds             127.0.0.1:9090->9090/tcp

@@ -1,0 +1,7 @@
+$ python fault_injection.py
+Code d'origine                           9/9 tests OK   -> CI OK
+Régularisation extrême (C = 0,0001)      8/9 tests OK   -> CI BLOQUÉE
+Étiquettes d'entraînement permutées      8/9 tests OK   -> CI BLOQUÉE
+Une colonne supprimée                    7/9 tests OK   -> CI BLOQUÉE
+Valeurs manquantes (NaN)                 4/9 tests OK   -> CI BLOQUÉE
+Split non stratifié, trié par classe     8/9 tests OK   -> CI BLOQUÉE

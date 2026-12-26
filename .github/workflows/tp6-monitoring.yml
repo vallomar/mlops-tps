@@ -1,0 +1,49 @@
+# TP 6 : API + Prometheus + Grafana, trafic réel, l'alerte de dérive doit se déclencher
+name: TP6 - Monitoring
+
+on:
+  push:
+    branches: [main]
+    paths: ["TP6-monitoring-drift/**", ".github/workflows/tp6-monitoring.yml"]
+  pull_request:
+    paths: ["TP6-monitoring-drift/**", ".github/workflows/tp6-monitoring.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: TP6-monitoring-drift
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements-dev.txt
+      - run: pytest -v
+      - name: Démarrer la pile complète
+        run: |
+          sed "s/^GRAFANA_ADMIN_PASSWORD=.*/GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --build --wait mlflow api prometheus grafana
+          docker compose ps
+      - name: Trafic normal, puis dérive simulée
+        run: |
+          alertes() { curl -s localhost:9090/api/v1/alerts | python -c "import sys,json; print(sorted(a['labels']['alertname']+':'+a['state'] for a in json.load(sys.stdin)['data']['alerts']))"; }
+          python scripts/traffic.py normal:45
+          echo "Alertes après trafic normal : $(alertes)"; alertes | grep -qv firing
+          python scripts/traffic.py drift:80
+          echo "Alertes après dérive : $(alertes)"; alertes | grep -q "DeriveDesDonnees:firing"
+      - name: Vérifier Prometheus et Grafana
+        run: |
+          curl -s 'localhost:9090/api/v1/targets' | grep -q '"health":"up"' && echo "Prometheus : cible api:8000 UP"
+          curl -sf localhost:3000/api/dashboards/uid/tp6-ml-api | grep -q "TP6 - API d'inférence" && echo "Grafana : tableau de bord provisionné"
+          curl -sf -X POST localhost:3000/api/ds/query -H 'Content-Type: application/json' -d '{"from":"now-5m","to":"now","queries":[{"refId":"A","datasource":{"uid":"prometheus"},"expr":"data_drift_feature_ratio","instant":true}]}' | cut -c1-600
+      - name: Journaux JSON
+        if: always()
+        run: |
+          docker compose logs --tail 5 api
+          docker compose down -v

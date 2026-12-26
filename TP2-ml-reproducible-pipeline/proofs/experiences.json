@@ -1,0 +1,58 @@
+[
+  {
+    "nom": "1. Exécution initiale",
+    "C": 1.0,
+    "duree": 6.9683657479999965,
+    "etapes": {
+      "prepare": "exécutée",
+      "train": "exécutée",
+      "evaluate": "exécutée"
+    },
+    "accuracy": 0.9824561403508771,
+    "precision": 0.9861111111111112,
+    "recall": 0.9861111111111112,
+    "f1_score": 0.9861111111111112
+  },
+  {
+    "nom": "2. Relance sans changement",
+    "C": 1.0,
+    "duree": 0.6310374760000173,
+    "etapes": {
+      "prepare": "ignorée",
+      "train": "ignorée",
+      "evaluate": "ignorée"
+    },
+    "accuracy": 0.9824561403508771,
+    "precision": 0.9861111111111112,
+    "recall": 0.9861111111111112,
+    "f1_score": 0.9861111111111112
+  },
+  {
+    "nom": "3. train.C = 0.1",
+    "C": 0.1,
+    "duree": 4.609562714999981,
+    "etapes": {
+      "prepare": "ignorée",
+      "train": "exécutée",
+      "evaluate": "exécutée"
+    },
+    "accuracy": 0.9736842105263158,
+    "precision": 0.9726027397260274,
+    "recall": 0.9861111111111112,
+    "f1_score": 0.9793103448275862
+  },
+  {
+    "nom": "4. Retour à C = 1.0",
+    "C": 1.0,
+    "duree": 0.9347120119999772,
+    "etapes": {
+      "prepare": "ignorée",
+      "train": "cache",
+      "evaluate": "cache"
+    },
+    "accuracy": 0.9824561403508771,
+    "precision": 0.9861111111111112,
+    "recall": 0.9861111111111112,
+    "f1_score": 0.9861111111111112
+  }
+]

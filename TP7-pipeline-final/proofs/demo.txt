@@ -1,0 +1,33 @@
+$ python demo.py
+
+=== Pipeline : A. Premier déploiement ===
+[  OK   ] dvc repro        5.6 s  exécutées : prepare, train, evaluate
+[  OK   ] validation       0.0 s  F1 0.9861, accuracy 0.9825
+[  OK   ] registre         4.0 s  version 1 promue champion (précédente : None)
+[  OK   ] déploiement      3.2 s  process, http://localhost:8010
+[  OK   ] smoke tests      0.0 s  7/7
+Pipeline completed successfully (champion : version 1)
+
+=== Pipeline : B. Nouveau réglage, C = 0,5 ===
+[  OK   ] dvc repro        3.6 s  exécutées : train, evaluate
+[  OK   ] validation       0.0 s  F1 0.9861, accuracy 0.9825
+[  OK   ] registre         4.0 s  version 2 promue champion (précédente : 1)
+[  OK   ] déploiement      3.8 s  process, http://localhost:8010
+[  OK   ] smoke tests      0.0 s  7/7
+Pipeline completed successfully (champion : version 2)
+
+=== Pipeline : C. Régression, C = 0,0001 ===
+[  OK   ] dvc repro        3.4 s  exécutées : train, evaluate
+[  KO   ] validation       0.0 s  F1 0.7869 < 0.9 ; accuracy 0.6579 < 0.9 ; F1 0.7869 en recul face au champion (0.9861)
+Pipeline arrêté : modèle REJETÉ avant déploiement (champion : version 2)
+
+=== Pipeline : D. Modèle à 29 variables (schéma cassé) ===
+[  OK   ] dvc repro        3.8 s  exécutées : train, evaluate
+[  OK   ] validation       0.0 s  F1 0.9861, accuracy 0.9825
+[  OK   ] registre         3.9 s  version 3 promue champion (précédente : 2)
+[  OK   ] déploiement      3.2 s  process, http://localhost:8010
+[  KO   ] smoke tests      0.0 s  5/7 ; KO : prédiction, cas malin (HTTP 500), prédiction, cas bénin (HTTP 500)
+[  OK   ] rollback         3.9 s  champion remis à la version 2, smoke tests OK
+Pipeline annulé : smoke tests KO, retour arrière effectué (champion : version 2)
+
+Codes retour : [0, 0, 2, 3] | attendus : [0, 0, 2, 3]
