@@ -1,3 +1,5 @@
+[← Cours 3](../Cours3-qualite-donnees) · [Sommaire](../README.md) · [TP 2 →](../TP2-ml-reproducible-pipeline)
+
 # TP 1 — Dépôt Git, structuration d'un projet ML et suivi MLflow
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange) ![MLflow](https://img.shields.io/badge/MLflow-tracking-0194E2)
@@ -37,7 +39,24 @@ TP1-git-mlflow/
 | **1.0** | **0.9825** | **0.9861** | **0.9861** | **0.9861** |
 | 10 | 0.9649 | 0.9722 | 0.9722 | 0.9722 |
 
-**C = 1.0 est retenu comme baseline** : 1 seule erreur par classe sur 114 patients de test. Un C trop petit sur-régularise, un C trop grand sur-ajuste.
+**C = 1.0 est retenu comme baseline** : 1 seule erreur par classe sur 114 patients de test.
+
+![Runs MLflow](figures/mlflow_runs.png)
+
+### Le choix de C tient-il sans regarder le jeu de test ?
+Comparer des réglages sur le jeu de test est optimiste. La validation croisée, faite **uniquement sur l'entraînement**, donne le même verdict :
+
+![Courbe de validation](figures/courbe_validation_C.png)
+
+Le maximum est en fait atteint vers C = 0,3 (F1 = 0,984 ± 0,007) et C = 1 est à 0,981, donc dans la marge d'erreur : garder la valeur par défaut est défendable. En dessous de 0,01, le modèle sous-apprend ; au-dessus de 10, il sur-apprend.
+
+![Évaluation sur le test](figures/evaluation_test.png)
+
+| ![Courbe d'apprentissage](figures/courbe_apprentissage.png) | ![Coefficients](figures/coefficients.png) |
+|---|---|
+| Le score plafonne : plus de données aideraient peu | Des valeurs « worst » élevées orientent vers « maligne » |
+
+Figures : `python make_figures.py`
 
 ## 4. Reproduire
 ```bash
