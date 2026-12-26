@@ -1,0 +1,11 @@
+{
+  "model": "BreastCancerClassifier",
+  "version": "2",
+  "run_id": "ce2033df268b4bab8b4a414407f1d9b7",
+  "git_commit": "6b34519ae7cd731e4247defb2beb64b5642134fd",
+  "git_dirty": "true",
+  "data_train_md5": "7bab774b027c20cb0c5d906f7b085507",
+  "data_test_md5": "a0864871521c5b0a3859dc0e54ccbc29",
+  "C": "0.5",
+  "f1": "0.9861"
+}
