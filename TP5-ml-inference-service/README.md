@@ -31,7 +31,7 @@ python scripts/check_service.py
 ```mermaid
 flowchart LR
     C[Client / Swagger] -->|HTTP :8000| A[api<br/>FastAPI]
-    A -->|models:/…@champion| M[mlflow :5000<br/>registre + artefacts]
+    A -->|charge l’alias champion| M[mlflow :5000<br/>registre + artefacts]
     R[register<br/>tâche unique] -->|entraîne, valide, enregistre| M
     M --- V[(volumes<br/>mlflow_db, mlflow_artifacts)]
 ```
